@@ -30,6 +30,12 @@ try {
     ['no-js', {viewport:{width:390,height:844},javaScriptEnabled:false}]
   ]) {
     const context = await browser.newContext(options);
+    // Simulate a browser that does not allow canvas pixel extraction.
+    await context.addInitScript(() => {
+      CanvasRenderingContext2D.prototype.getImageData = () => {
+        throw new Error('The site must animate without reading canvas pixels');
+      };
+    });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -161,12 +167,12 @@ try {
         assert.equal(await page.locator('#burger, .menu').count(), 0);
       }
       assert.equal(await page.locator('html').evaluate(element => element.classList.contains('still')), false);
-      const canvases = page.locator('.plate__c, #swell');
-      assert.equal(await canvases.count(), 6);
+      const canvases = page.locator('#monolith, .plate__c, #swell');
+      assert.equal(await canvases.count(), 7);
       for (const canvas of await canvases.all()) {
         await canvas.scrollIntoViewIfNeeded();
         await page.waitForTimeout(250);
-        const label = await canvas.getAttribute('data-plate') || 'swell';
+        const label = await canvas.evaluate(element => element.dataset.plate || element.id);
         const dimensions = await canvas.evaluate(element => [element.width, element.height]);
         assert(dimensions.every(size => size > 8), `${name}: ${label} initialized while hidden`);
         const before = await canvas.evaluate(element => element.toDataURL());

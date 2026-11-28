@@ -213,6 +213,7 @@ code{font-family:var(--mono);font-size:.92em;letter-spacing:0}
   --monolith-scale:1}
 #monolith{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity 1s ease}
 #monolith.ready{opacity:1}
+#monolith,.ink-threshold{filter:url(#ink-threshold)}
 .hero__in{position:relative;z-index:2;width:100%;padding-block:clamp(7rem,14vh,9rem) clamp(3rem,8vh,5rem)}
 .hero__copy{max-width:min(100%,790px)}
 .hero h1{max-width:none}

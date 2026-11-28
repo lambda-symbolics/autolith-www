@@ -422,7 +422,8 @@ function plates(){
   };
 
   function mount(cv, kind){
-    const g = cv.getContext("2d", { alpha: false, willReadFrequently: true });
+    const g = cv.getContext("2d", { alpha: false });
+    if (!kind.raw) cv.classList.add("ink-threshold");
     let w = 1, h = 1, img = null;
     const tiles = [];
 
@@ -466,14 +467,6 @@ function plates(){
       g.fillStyle = "#ffffff";
       g.fillRect(0, 0, w, h);
       kind.draw(g, w, h, t, tiles);
-      const im = g.getImageData(0, 0, w, h);
-      const d = im.data;
-      for (let i = 0; i < d.length; i += 4){
-        if (d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114 < 150){
-          d[i] = 0; d[i+1] = 0; d[i+2] = 0;
-        } else { d[i] = 255; d[i+1] = 254; d[i+2] = 250; }
-      }
-      g.putImageData(im, 0, 0);
     }
 
     build();

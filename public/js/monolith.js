@@ -9,7 +9,7 @@ function monolith(){
   const S = 3;                                  // dither cell, in css pixels
   let W = 0, H = 0, rw = 1, rh = 1, dpr = 1, mobile = false;
   const off = document.createElement("canvas");
-  const og = off.getContext("2d", { alpha: false, willReadFrequently: true });
+  const og = off.getContext("2d", { alpha: false });
 
   /* seventeen tones, bare paper to solid ink, and nothing in between */
   const tiles = [];
@@ -755,18 +755,6 @@ function monolith(){
     for (const f of infront) sprig(f);
 
     og.restore();
-
-    /* threshold: pure ink or pure paper, nothing else reaches the page */
-    const im = og.getImageData(0, 0, rw, rh);
-    const dta = im.data;
-    for (let i = 0; i < dta.length; i += 4){
-      if (dta[i] * 0.299 + dta[i+1] * 0.587 + dta[i+2] * 0.114 < 150){
-        dta[i] = 0; dta[i+1] = 0; dta[i+2] = 0;
-      } else {
-        dta[i] = 255; dta[i+1] = 254; dta[i+2] = 250;
-      }
-    }
-    og.putImageData(im, 0, 0);
 
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(off, 0, 0, rw, rh, 0, 0, rw * S * dpr, rh * S * dpr);

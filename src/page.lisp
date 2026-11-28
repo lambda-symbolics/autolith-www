@@ -3,6 +3,28 @@
 (defparameter *edit-panel* nil
   "A function rendering the editing panel, installed by the editing server.")
 
+(defun ink-threshold-filter ()
+  "Render the shared one-bit filter without reading pixels back from a canvas."
+  (flet ((channel (tag paper)
+           ;; The discrete table switches from ink to paper at 10/17 = 150/255.
+           (create-element tag
+                           (list ':type "discrete"
+                                 ':tablevalues (format nil "0 0 0 0 0 0 0 0 0 0~{ ~a~}"
+                                                      (make-list 7 :initial-element paper)))
+                           nil)))
+    (let* ((luminance (create-element ':fecolormatrix
+                                      '(:values ".299 .587 .114 0 0 .299 .587 .114 0 0 .299 .587 .114 0 0 0 0 0 1 0")
+                                      nil))
+           (transfer  (create-element ':fecomponenttransfer nil
+                                      (list (channel ':fefuncr "1")
+                                            (channel ':fefuncg ".996078431")
+                                            (channel ':fefuncb ".980392157"))))
+           (filter    (create-element ':filter '(:id "ink-threshold" :color-interpolation-filters "sRGB")
+                                      (list luminance transfer))))
+      (hsx
+        (svg :width "0" :height "0" :style "position:absolute" :aria-hidden "true"
+          (create-element ':defs nil (list filter)))))))
+
 (defun site-page ()
   "Compose the landing page from HSX components and editable copy."
   (let ((title       (content-text ':site ':title))
@@ -40,6 +62,7 @@
           (when *edit-mode*
             (hsx (script :type "module" :src "edit/editor.js"))))
         (body
+          (ink-threshold-filter)
           (a :class "skip" :href "#main" "Skip to content")
           (~navigation)
           (main :id "main"
