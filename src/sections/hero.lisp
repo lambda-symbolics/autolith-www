@@ -19,5 +19,7 @@
               (span "Docs"))
             (a :class "btn" :href (content-text ':site ':source)
               (span "GitHub"))
+            (a :class "btn" :href (content-text ':site ':ko-fi)
+              (content ':hero ':hero__support))
             (p :class "hero__plat"
               (content ':hero ':hero__plat))))))))

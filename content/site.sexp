@@ -12,4 +12,6 @@
  :source
  ("https://github.com/lambda-symbolics/autolith")
  :community
- ("https://zulip.lambda-symbolics.com"))
+ ("https://zulip.lambda-symbolics.com")
+ :ko-fi
+ ("https://ko-fi.com/lambdasymbolics"))
