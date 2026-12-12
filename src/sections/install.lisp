@@ -36,7 +36,7 @@
               (content ':install ':code__cap))
             (~shell-commands
               :commands (loop for provider in '("anthropic" "chatgpt" "copilot"
-                                                "fireworks" "gemini" "grok"
+                                                "fireworks" "grok"
                                                 "mistral" "nous" "opencode"
                                                 "openrouter")
                               collect (format nil "autolith auth ~a" provider)))
